@@ -347,12 +347,13 @@ fun WallpaperScreen(
                             },
                             onNewCollectionClick = {
                                 CollectionRepository.collections
-                                    .firstOrNull { it.id == "ocean_dreams_vol_1" }
+                                    .firstOrNull { it.id == "frozen_dreams_vol_1" }
                                     ?.let { collection ->
                                         selectedCollection = collection
                                         AnalyticsManager.logCollectionOpen(collection.title)
                                         showCollectionScreen = true
                                     }
+
 
 
                             },

@@ -40,9 +40,9 @@
     <string name="mystic_cats_is_here">¡Mystic Cats ya está aquí!</string>
     <string name="mystic_cats_banner_subtitle">12 fondos nuevos • místicos, mágicos y llenos de gatos</string>
 
-    <!-- Ocean Dreams banner -->
-    <string name="new_collections_are_here">¡Ocean Dreams ya está aquí! 🌊</string>
-    <string name="new_collections_banner_subtitle">12 nuevos fondos submarinos mágicos ✨</string>
+    <!-- Frozen Dreams banner -->
+    <string name="new_collections_are_here">¡Sueños de hielo ya está aquí! ❄️</string>
+    <string name="new_collections_banner_subtitle">12 nuevos fondos de pantalla mágicos de invierno ✨</string>
 
     <string name="explore_collection">Explorar colección</string>
 
@@ -132,6 +132,10 @@
     <string name="collection_epic_mountains_subtitle">12 fondos exclusivos de montañas</string>
     <string name="collection_cyberpunk_cities_subtitle">12 fondos cyberpunk exclusivos</string>
     <string name="collection_food_monsters_subtitle">10 deliciosos pequeños monstruos</string>
+
+    <!-- Frozen Dreams -->
+    <string name="collection_frozen_dreams_title">Sueños de hielo</string>
+    <string name="collection_frozen_dreams_subtitle">12 fondos de pantalla mágicos de invierno</string>
 
     <!-- Mystic Cats -->
     <string name="collection_mystic_cats_title">Mystic Cats</string>

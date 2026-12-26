@@ -40,9 +40,9 @@
     <string name="mystic_cats_is_here">Mystic Cats już dostępna!</string>
     <string name="mystic_cats_banner_subtitle">12 nowych tapet • mistycznych, magicznych i pełnych kotów</string>
 
-    <!-- Nowy banner -->
-    <string name="new_collections_are_here">Ocean Dreams już dostępne! 🌊</string>
-    <string name="new_collections_banner_subtitle">12 nowych magicznych podwodnych tapet ✨</string>
+    <!-- Frozen Dreams banner -->
+    <string name="new_collections_are_here">Lodowe marzenia już dostępne! ❄️</string>
+    <string name="new_collections_banner_subtitle">12 nowych magicznych zimowych tapet ✨</string>
 
     <string name="explore_collection">Przeglądaj kolekcję</string>
 
@@ -132,6 +132,10 @@
     <string name="collection_epic_mountains_subtitle">12 wyjątkowych tapet górskich</string>
     <string name="collection_cyberpunk_cities_subtitle">12 wyjątkowych tapet cyberpunkowych</string>
     <string name="collection_food_monsters_subtitle">10 smakowitych małych potworów</string>
+
+    <!-- Frozen Dreams -->
+    <string name="collection_frozen_dreams_title">Lodowe marzenia</string>
+    <string name="collection_frozen_dreams_subtitle">12 magicznych zimowych tapet</string>
 
     <!-- Mystic Cats -->
     <string name="collection_mystic_cats_title">Mystic Cats</string>

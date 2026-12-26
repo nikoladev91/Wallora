@@ -40,9 +40,9 @@
     <string name="mystic_cats_is_here">Mystic Cats is here!</string>
     <string name="mystic_cats_banner_subtitle">12 new wallpapers • mystical, magical &amp; full of cats</string>
 
-    <!-- New Ocean Dreams banner -->
-    <string name="new_collections_are_here">Ocean Dreams is here! 🌊</string>
-    <string name="new_collections_banner_subtitle">12 new magical underwater wallpapers ✨</string>
+    <!-- Frozen Dreams banner -->
+    <string name="new_collections_are_here">Frozen Dreams is here! ❄️</string>
+    <string name="new_collections_banner_subtitle">12 new magical winter wallpapers ✨</string>
 
     <string name="explore_collection">Explore collection</string>
 
@@ -133,6 +133,10 @@
     <string name="collection_cyberpunk_cities_subtitle">12 Exclusive Cyberpunk Wallpapers</string>
     <string name="collection_food_monsters_subtitle">10 Delicious Little Monsters</string>
 
+    <!-- Frozen Dreams -->
+    <string name="collection_frozen_dreams_title">Frozen Dreams</string>
+    <string name="collection_frozen_dreams_subtitle">12 Magical Winter Wallpapers</string>
+
     <!-- Mystic Cats -->
     <string name="collection_mystic_cats_title">Mystic Cats</string>
     <string name="collection_mystic_cats_subtitle">12 Mystical and Magical Cat Wallpapers</string>
@@ -157,10 +161,6 @@
     <string name="collection_rainy_nights_title">Rainy Nights</string>
     <string name="collection_rainy_nights_subtitle">12 atmospheric wallpapers for rainy nights</string>
 
-    <!-- Rainbow Chaos -->
-    <string name="collection_rainbow_chaos_title">Rainbow Chaos</string>
-    <string name="collection_rainbow_chaos_subtitle">12 wild, colorful and candy-filled wallpapers</string>
-
     <!-- Navigation -->
     <string name="back">Back</string>
 
@@ -177,5 +177,7 @@
     <string name="rate_dialog_message">Do you want to open Google Play and rate Wallora?</string>
     <string name="cancel">Cancel</string>
     <string name="rate">Rate</string>
-
+    <!-- Rainbow Chaos -->
+    <string name="collection_rainbow_chaos_title">Rainbow Chaos</string>
+    <string name="collection_rainbow_chaos_subtitle">Wild, Colorful and Sweet Fantasy Wallpapers</string>
 </resources>
