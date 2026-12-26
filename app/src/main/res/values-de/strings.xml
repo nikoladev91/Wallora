@@ -175,4 +175,7 @@
     <string name="cancel">Abbrechen</string>
     <string name="rate">Bewerten</string>
 
+    <!-- Frozen Dreams -->
+    <string name="collection_frozen_dreams_title">Winterträume</string>
+    <string name="collection_frozen_dreams_subtitle">12 magische Winter-Hintergrundbilder</string>
 </resources>
