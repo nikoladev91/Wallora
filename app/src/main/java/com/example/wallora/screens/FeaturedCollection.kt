@@ -24,12 +24,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.wallora.R
 import com.example.wallora.model.CollectionRepository
 import com.example.wallora.model.WallpaperCollection
+import com.example.wallora.model.WallpaperAccess
 
 @Composable
 fun FeaturedCollection(
@@ -43,11 +46,24 @@ fun FeaturedCollection(
     val localizedSubtitle =
         getLocalizedCollectionSubtitle(collection.subtitle)
 
+    val isPremiumCollection = collection.isPremium ||
+            collection.wallpapers.any {
+                it.access != WallpaperAccess.FREE
+            }
+
     val isNewestCollection =
         collection.id ==
                 CollectionRepository.collections
                     .firstOrNull()
                     ?.id
+
+    val gold = Color(0xFFEAC875)
+
+    val titleColor = if (isPremiumCollection) {
+        gold
+    } else {
+        Color.White
+    }
 
     Box(
         modifier = Modifier
@@ -56,10 +72,17 @@ fun FeaturedCollection(
             .clip(RoundedCornerShape(24.dp))
             .background(
                 Brush.horizontalGradient(
-                    colors = listOf(
-                        Color(0xFF1A0033),
-                        Color(0xFF001F33)
-                    )
+                    colors = if (isPremiumCollection) {
+                        listOf(
+                            Color(0xFF080808),
+                            Color(0xFF30230F)
+                        )
+                    } else {
+                        listOf(
+                            Color(0xFF1A0033),
+                            Color(0xFF001F33)
+                        )
+                    }
                 )
             )
             .clickable { onClick() }
@@ -90,10 +113,16 @@ fun FeaturedCollection(
                     contentScale = ContentScale.Crop
                 )
 
-                if (isNewestCollection) {
+                // PREMIUM / NEW BADGE
+
+                if (isPremiumCollection || isNewestCollection) {
 
                     Text(
-                        text = "NEW",
+                        text = if (isPremiumCollection) {
+                            "♛ PREMIUM"
+                        } else {
+                            "NEW"
+                        },
                         color = Color.Black,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -101,7 +130,11 @@ fun FeaturedCollection(
                             .align(Alignment.TopEnd)
                             .padding(10.dp)
                             .background(
-                                color = Color(0xFFFFC84A),
+                                color = if (isPremiumCollection) {
+                                    gold
+                                } else {
+                                    Color(0xFFFFC84A)
+                                },
                                 shape = RoundedCornerShape(50.dp)
                             )
                             .padding(
@@ -116,9 +149,11 @@ fun FeaturedCollection(
                 modifier = Modifier.height(16.dp)
             )
 
+            // COLLECTION TITLE
+
             Text(
                 text = localizedTitle,
-                color = Color.White,
+                color = titleColor,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -128,6 +163,8 @@ fun FeaturedCollection(
             Spacer(
                 modifier = Modifier.height(4.dp)
             )
+
+            // COLLECTION SUBTITLE
 
             Text(
                 text = localizedSubtitle,
@@ -144,15 +181,17 @@ fun FeaturedCollection(
                 modifier = Modifier.weight(1f)
             )
 
+            // EXPLORE COLLECTION
+
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
                 Text(
-                    text = androidx.compose.ui.res.stringResource(
-                        com.example.wallora.R.string.explore_collection
+                    text = stringResource(
+                        R.string.explore_collection
                     ),
-                    color = Color.White,
+                    color = titleColor,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -164,7 +203,7 @@ fun FeaturedCollection(
                 Icon(
                     imageVector = Icons.Default.ArrowForward,
                     contentDescription = null,
-                    tint = Color.White
+                    tint = titleColor
                 )
             }
         }
