@@ -33,6 +33,11 @@ import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.firebase.messaging.FirebaseMessaging
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.background
+import androidx.compose.ui.Modifier
 
 class MainActivity : ComponentActivity() {
 
@@ -135,14 +140,23 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(
                 colorScheme = darkColorScheme()
             ) {
-                WallpaperScreen(
-                    notificationCollectionId = notificationCollectionId,
-                    onNotificationCollectionHandled = {
-                        notificationCollectionId = null
-                    }
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(WalloraBackground)
+                        .safeDrawingPadding()
+                ) {
+                    WallpaperScreen(
+                        notificationCollectionId = notificationCollectionId,
+                        onNotificationCollectionHandled = {
+                            notificationCollectionId = null
+                        }
+                    )
+                }
             }
         }
+
+
 
         requestNotificationPermission()
 

@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import com.example.wallora.MainActivity
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.example.wallora.R
 
 class WalloraFirebaseMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
@@ -19,7 +20,7 @@ class WalloraFirebaseMessagingService : FirebaseMessagingService() {
         super.onMessageReceived(message)
 
         val title = message.notification?.title
-            ?: "Wallora"
+            ?: getString(R.string.app_name)
 
         val body = message.notification?.body
             ?: "New wallpapers are now available ✨"

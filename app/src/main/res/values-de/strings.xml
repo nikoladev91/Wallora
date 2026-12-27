@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <resources>
 
-    <string name="app_name">Wallora</string>
+    <string name="app_name">WallpaperWelt</string>
+    <string name="app_tagline">Magie auf deinem Bildschirm</string>
 
     <!-- Bottom menu -->
     <string name="home">Start</string>
@@ -16,32 +16,35 @@
     <string name="try_another_keyword">Versuche einen anderen Suchbegriff</string>
 
     <!-- Home -->
-    <string name="collections">Sammlungen</string>
+    <string name="collections">Kollektionen</string>
     <string name="explore_wallpapers">Hintergrundbilder entdecken</string>
-    <string name="new_wallpapers_every_week">Jede Woche neue Hintergrundbilder</string>
+    <string name="new_wallpapers_every_week">Regelmäßig neue Hintergrundbilder</string>
 
     <string name="featured_wallpaper">Empfohlenes Hintergrundbild</string>
-    <string name="hand_picked_for_you">Für dich ausgewählt</string>
+    <string name="hand_picked_for_you">Speziell für dich ausgewählt</string>
     <string name="explore">Entdecken</string>
 
-    <string name="growing_collection">Wachsende Sammlung</string>
+    <string name="growing_collection">Immer mehr Hintergrundbilder</string>
     <string name="new_this_week">NEU DIESE WOCHE</string>
 
-    <string name="autumn_cozy_is_here">Autumn Cozy ist da</string>
-    <string name="autumn_cozy_subtitle">12 neue Hintergrundbilder • warme Herbststimmung</string>
+    <string name="autumn_cozy_is_here">Autumn Cozy ist da!</string>
+    <string name="autumn_cozy_subtitle">12 neue Hintergrundbilder • gemütliche Herbststimmung</string>
 
     <string name="tiny_chaos_is_here">Tiny Chaos ist da!</string>
     <string name="tiny_chaos_banner_subtitle">12 neue Hintergrundbilder • wild, lustig und chaotisch</string>
+
     <string name="unicorn_overload_is_here">Unicorn Overload ist da!</string>
     <string name="unicorn_overload_banner_subtitle">12 neue Hintergrundbilder • verrückt, farbenfroh und magisch</string>
+
     <!-- Mystic Cats banner -->
     <string name="mystic_cats_is_here">Mystic Cats ist da!</string>
-    <string name="mystic_cats_banner_subtitle">12 neue mystische und magische Katzen-Hintergrundbilder</string>
+    <string name="mystic_cats_banner_subtitle">12 neue Hintergrundbilder mit magischen und geheimnisvollen Katzen</string>
 
+    <!-- Frozen Dreams banner -->
     <string name="new_collections_are_here">Winterträume sind da! ❄️</string>
     <string name="new_collections_banner_subtitle">12 neue magische Winter-Hintergrundbilder ✨</string>
 
-    <string name="explore_collection">Sammlung entdecken</string>
+    <string name="explore_collection">Kollektion entdecken</string>
 
     <!-- Wallpaper -->
     <string name="rate_this_wallpaper">Dieses Hintergrundbild bewerten</string>
@@ -60,7 +63,7 @@
     <!-- Settings -->
     <string name="settings_title">⚙ Einstellungen</string>
     <string name="background_color">Hintergrundfarbe</string>
-    <string name="choose_wallora_style">Wähle deinen Wallora-Stil</string>
+    <string name="choose_wallora_style">Gestalte deine WallpaperWelt</string>
 
     <!-- Background colors -->
     <string name="color_black">Schwarz</string>
@@ -71,16 +74,16 @@
     <string name="color_green">Grün</string>
 
     <!-- Rate -->
-    <string name="rate_wallora">Wallora bewerten</string>
-    <string name="support_the_project">Unterstütze das Projekt</string>
-    <string name="support_project">Unterstütze das Projekt</string>
+    <string name="rate_wallora">WallpaperWelt bewerten</string>
+    <string name="support_the_project">Unterstütze die Weiterentwicklung der App</string>
+    <string name="support_project">Unterstütze die Weiterentwicklung der App</string>
 
     <!-- Share -->
-    <string name="share_wallora">Wallora teilen</string>
+    <string name="share_wallora">WallpaperWelt teilen</string>
     <string name="invite_your_friends">Lade deine Freunde ein</string>
     <string name="invite_friends">Lade deine Freunde ein</string>
-    <string name="share_wallora_message">Entdecke Wallora - Premium-Hintergrundbilder!</string>
-    <string name="share_wallora_chooser">Wallora teilen</string>
+    <string name="share_wallora_message">Entdecke WallpaperWelt – einzigartige Hintergrundbilder für dein Smartphone!</string>
+    <string name="share_wallora_chooser">WallpaperWelt teilen</string>
 
     <!-- Privacy -->
     <string name="privacy_policy">Datenschutzerklärung</string>
@@ -95,14 +98,14 @@
     <string name="send_feedback">Feedback senden</string>
 
     <!-- About -->
-    <string name="about_wallora">Über Wallora</string>
+    <string name="about_wallora">Über WallpaperWelt</string>
     <string name="app_information">App-Informationen</string>
     <string name="made_in_poland">Mit ❤ in Polen erstellt</string>
 
-    <string name="premium_wallpapers">Premium-Hintergrundbilder</string>
-    <string name="ai_crafted_wallpapers">✨ KI-erstellte Hintergrundbilder</string>
-    <string name="optimized_amoled">📱 Für AMOLED-Displays optimiert</string>
-    <string name="weekly_wallpaper_collections">🌍 Wöchentliche Hintergrundbild-Kollektionen</string>
+    <string name="premium_wallpapers">Einzigartige Hintergrundbilder</string>
+    <string name="ai_crafted_wallpapers">✨ Mit KI erstellte Hintergrundbilder</string>
+    <string name="optimized_amoled">📱 Hintergrundbilder für Smartphones</string>
+    <string name="weekly_wallpaper_collections">🌍 Neue Wallpaper-Kollektionen</string>
     <string name="made_in_poland_short">❤️ In Polen erstellt</string>
 
     <string name="developer">Entwicklerin</string>
@@ -115,19 +118,19 @@
 
     <!-- Collections -->
     <string name="collection_tiny_chaos_subtitle">Wilde, lustige und chaotische Hintergrundbilder</string>
-    <string name="collection_autumn_cozy_subtitle">Warme Herbst-Hintergrundbilder</string>
-    <string name="collection_zodiac_subtitle">12 originelle Tierkreis-Hintergrundbilder</string>
+    <string name="collection_autumn_cozy_subtitle">Gemütliche Herbst-Hintergrundbilder</string>
+    <string name="collection_zodiac_subtitle">12 originelle Hintergrundbilder mit Sternzeichen</string>
     <string name="collection_dream_animals_subtitle">12 filmreife Tier-Hintergrundbilder</string>
     <string name="collection_cute_animals_subtitle">12 niedliche Tier-Hintergrundbilder</string>
     <string name="collection_polish_wonders_subtitle">10 magische Orte in Polen</string>
     <string name="collection_fantasy_realms_subtitle">Magische Schlösser und verzauberte Welten</string>
     <string name="collection_chibi_dragons_subtitle">Niedliche kleine Drachen in magischen Welten</string>
     <string name="collection_funny_dinosaurs_subtitle">10 lustige Dinosaurier-Abenteuer</string>
-    <string name="collection_cosmic_dreams_subtitle">12 exklusive Weltraum-Hintergrundbilder</string>
-    <string name="collection_tropical_paradise_subtitle">12 exklusive tropische Hintergrundbilder</string>
-    <string name="collection_hypercars_subtitle">12 exklusive Hypercar-Hintergrundbilder</string>
-    <string name="collection_epic_mountains_subtitle">12 exklusive Berg-Hintergrundbilder</string>
-    <string name="collection_cyberpunk_cities_subtitle">12 exklusive Cyberpunk-Hintergrundbilder</string>
+    <string name="collection_cosmic_dreams_subtitle">12 einzigartige Weltraum-Hintergrundbilder</string>
+    <string name="collection_tropical_paradise_subtitle">12 einzigartige tropische Hintergrundbilder</string>
+    <string name="collection_hypercars_subtitle">12 einzigartige Hypercar-Hintergrundbilder</string>
+    <string name="collection_epic_mountains_subtitle">12 beeindruckende Berg-Hintergrundbilder</string>
+    <string name="collection_cyberpunk_cities_subtitle">12 einzigartige Cyberpunk-Hintergrundbilder</string>
     <string name="collection_food_monsters_subtitle">10 köstliche kleine Monster</string>
 
     <!-- Mystic Cats -->
@@ -166,16 +169,17 @@
     <string name="category_animals">Tiere</string>
     <string name="category_nature">Natur</string>
     <string name="category_space">Weltraum</string>
-    <string name="category_zodiac">Tierkreis</string>
+    <string name="category_zodiac">Sternzeichen</string>
     <string name="category_cyberpunk_cities">Cyberpunk-Städte</string>
     <string name="category_cars">Autos</string>
 
     <!-- Rate dialog -->
-    <string name="rate_dialog_message">Möchtest du Google Play öffnen und Wallora bewerten?</string>
+    <string name="rate_dialog_message">Möchtest du Google Play öffnen und WallpaperWelt bewerten?</string>
     <string name="cancel">Abbrechen</string>
     <string name="rate">Bewerten</string>
 
     <!-- Frozen Dreams -->
     <string name="collection_frozen_dreams_title">Winterträume</string>
     <string name="collection_frozen_dreams_subtitle">12 magische Winter-Hintergrundbilder</string>
+
 </resources>

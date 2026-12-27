@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <resources>
 
-    <string name="app_name">Wallora</string>
+    <string name="app_name">Tapetarnia</string>
+    <string name="app_tagline">Magia na Twoim ekranie</string>
 
     <!-- Dolne menu -->
     <string name="home">Start</string>
@@ -18,16 +18,16 @@
     <!-- Home -->
     <string name="collections">Kolekcje</string>
     <string name="explore_wallpapers">Przeglądaj tapety</string>
-    <string name="new_wallpapers_every_week">Nowe tapety co tydzień</string>
+    <string name="new_wallpapers_every_week">Regularnie dodajemy nowe tapety</string>
 
     <string name="featured_wallpaper">Polecana tapeta</string>
-    <string name="hand_picked_for_you">Wybrane specjalnie dla Ciebie</string>
+    <string name="hand_picked_for_you">Wybrana specjalnie dla Ciebie</string>
     <string name="explore">Przeglądaj</string>
 
-    <string name="growing_collection">Rosnąca kolekcja</string>
+    <string name="growing_collection">Coraz więcej tapet</string>
     <string name="new_this_week">NOWOŚĆ W TYM TYGODNIU</string>
 
-    <string name="autumn_cozy_is_here">Autumn Cozy już dostępna</string>
+    <string name="autumn_cozy_is_here">Autumn Cozy już dostępna!</string>
     <string name="autumn_cozy_subtitle">12 nowych tapet • ciepły jesienny klimat</string>
 
     <string name="tiny_chaos_is_here">Tiny Chaos już dostępna!</string>
@@ -38,7 +38,7 @@
 
     <!-- Mystic Cats banner -->
     <string name="mystic_cats_is_here">Mystic Cats już dostępna!</string>
-    <string name="mystic_cats_banner_subtitle">12 nowych tapet • mistycznych, magicznych i pełnych kotów</string>
+    <string name="mystic_cats_banner_subtitle">12 nowych tapet • magiczne i tajemnicze koty</string>
 
     <!-- Frozen Dreams banner -->
     <string name="new_collections_are_here">Lodowe marzenia już dostępne! ❄️</string>
@@ -63,27 +63,27 @@
     <!-- Ustawienia -->
     <string name="settings_title">⚙ Ustawienia</string>
     <string name="background_color">Kolor tła</string>
-    <string name="choose_wallora_style">Wybierz styl Wallory</string>
+    <string name="choose_wallora_style">Wybierz styl Tapetarni</string>
 
     <!-- Kolory tła -->
     <string name="color_black">Czarny</string>
     <string name="color_charcoal">Grafitowy</string>
     <string name="color_navy">Granatowy</string>
     <string name="color_purple">Fioletowy</string>
-    <string name="color_rose">Różany</string>
+    <string name="color_rose">Różowy</string>
     <string name="color_green">Zielony</string>
 
     <!-- Ocena aplikacji -->
-    <string name="rate_wallora">Oceń Wallorę</string>
-    <string name="support_the_project">Wesprzyj projekt</string>
-    <string name="support_project">Wesprzyj projekt</string>
+    <string name="rate_wallora">Oceń Tapetarnię</string>
+    <string name="support_the_project">Wesprzyj rozwój aplikacji</string>
+    <string name="support_project">Wesprzyj rozwój aplikacji</string>
 
     <!-- Udostępnianie -->
-    <string name="share_wallora">Udostępnij Wallorę</string>
+    <string name="share_wallora">Udostępnij Tapetarnię</string>
     <string name="invite_your_friends">Zaproś znajomych</string>
     <string name="invite_friends">Zaproś znajomych</string>
-    <string name="share_wallora_message">Sprawdź Wallorę - tapety premium!</string>
-    <string name="share_wallora_chooser">Udostępnij Wallorę</string>
+    <string name="share_wallora_message">Odkryj Tapetarnię – wyjątkowe tapety na Twój telefon!</string>
+    <string name="share_wallora_chooser">Udostępnij Tapetarnię</string>
 
     <!-- Prywatność -->
     <string name="privacy_policy">Polityka prywatności</string>
@@ -98,14 +98,14 @@
     <string name="send_feedback">Wyślij opinię</string>
 
     <!-- O aplikacji -->
-    <string name="about_wallora">O Wallorze</string>
+    <string name="about_wallora">O Tapetarni</string>
     <string name="app_information">Informacje o aplikacji</string>
     <string name="made_in_poland">Stworzone z ❤ w Polsce</string>
 
-    <string name="premium_wallpapers">Tapety premium</string>
-    <string name="ai_crafted_wallpapers">✨ Tapety stworzone przez AI</string>
-    <string name="optimized_amoled">📱 Zoptymalizowane dla ekranów AMOLED</string>
-    <string name="weekly_wallpaper_collections">🌍 Cotygodniowe kolekcje tapet</string>
+    <string name="premium_wallpapers">Wyjątkowe tapety</string>
+    <string name="ai_crafted_wallpapers">✨ Tapety stworzone z wykorzystaniem AI</string>
+    <string name="optimized_amoled">📱 Tapety na ekrany smartfonów</string>
+    <string name="weekly_wallpaper_collections">🌍 Nowe kolekcje tapet</string>
     <string name="made_in_poland_short">❤️ Stworzone w Polsce</string>
 
     <string name="developer">Twórca</string>
@@ -178,7 +178,7 @@
     <string name="category_cars">Samochody</string>
 
     <!-- Okno oceny -->
-    <string name="rate_dialog_message">Czy chcesz przejść do Google Play i ocenić Wallorę?</string>
+    <string name="rate_dialog_message">Czy chcesz przejść do Google Play i ocenić Tapetarnię?</string>
     <string name="cancel">Anuluj</string>
     <string name="rate">Oceń</string>
 

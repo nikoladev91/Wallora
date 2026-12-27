@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <resources>
 
-    <string name="app_name">Wallora</string>
-
+    <string name="app_name">FondoMágico</string>
+    <string name="app_tagline">Magia en tu pantalla</string>
     <!-- Bottom menu -->
     <string name="home">Inicio</string>
     <string name="favorites">Favoritos</string>
@@ -17,17 +16,17 @@
 
     <!-- Home -->
     <string name="collections">Colecciones</string>
-    <string name="explore_wallpapers">Explorar fondos</string>
-    <string name="new_wallpapers_every_week">Nuevos fondos cada semana</string>
+    <string name="explore_wallpapers">Explorar fondos de pantalla</string>
+    <string name="new_wallpapers_every_week">Nuevos fondos con regularidad</string>
 
     <string name="featured_wallpaper">Fondo destacado</string>
-    <string name="hand_picked_for_you">Seleccionado para ti</string>
+    <string name="hand_picked_for_you">Seleccionado especialmente para ti</string>
     <string name="explore">Explorar</string>
 
-    <string name="growing_collection">Colección en crecimiento</string>
+    <string name="growing_collection">Cada vez más fondos de pantalla</string>
     <string name="new_this_week">NUEVO ESTA SEMANA</string>
 
-    <string name="autumn_cozy_is_here">Autumn Cozy ya está aquí</string>
+    <string name="autumn_cozy_is_here">¡Autumn Cozy ya está aquí!</string>
     <string name="autumn_cozy_subtitle">12 fondos nuevos • cálido ambiente otoñal</string>
 
     <string name="tiny_chaos_is_here">¡Tiny Chaos ya está aquí!</string>
@@ -38,10 +37,10 @@
 
     <!-- Mystic Cats banner -->
     <string name="mystic_cats_is_here">¡Mystic Cats ya está aquí!</string>
-    <string name="mystic_cats_banner_subtitle">12 fondos nuevos • místicos, mágicos y llenos de gatos</string>
+    <string name="mystic_cats_banner_subtitle">12 fondos nuevos con gatos mágicos y misteriosos</string>
 
     <!-- Frozen Dreams banner -->
-    <string name="new_collections_are_here">¡Sueños de hielo ya está aquí! ❄️</string>
+    <string name="new_collections_are_here">¡Ya llegó Sueños de hielo! ❄️</string>
     <string name="new_collections_banner_subtitle">12 nuevos fondos de pantalla mágicos de invierno ✨</string>
 
     <string name="explore_collection">Explorar colección</string>
@@ -52,18 +51,18 @@
     <string name="favorite">Favorito</string>
     <string name="favorited">Añadido a favoritos</string>
     <string name="download">Descargar</string>
-    <string name="set_wallpaper">Establecer fondo</string>
+    <string name="set_wallpaper">Establecer fondo de pantalla</string>
 
     <!-- Favorites -->
     <string name="wallpapers_saved">%1$d fondos guardados</string>
     <string name="no_favorites_yet">Aún no hay favoritos</string>
-    <string name="add_favorites_hint">Añade fondos a favoritos y aparecerán aquí.</string>
+    <string name="add_favorites_hint">Añade fondos a tus favoritos y aparecerán aquí.</string>
     <string name="no_favorites_found">No se encontraron favoritos</string>
 
     <!-- Settings -->
     <string name="settings_title">⚙ Ajustes</string>
     <string name="background_color">Color de fondo</string>
-    <string name="choose_wallora_style">Elige tu estilo de Wallora</string>
+    <string name="choose_wallora_style">Personaliza tu estilo en FondoMágico</string>
 
     <!-- Background colors -->
     <string name="color_black">Negro</string>
@@ -74,16 +73,16 @@
     <string name="color_green">Verde</string>
 
     <!-- Rate -->
-    <string name="rate_wallora">Valora Wallora</string>
-    <string name="support_the_project">Apoya el proyecto</string>
-    <string name="support_project">Apoya el proyecto</string>
+    <string name="rate_wallora">Valora FondoMágico</string>
+    <string name="support_the_project">Apoya el desarrollo de la aplicación</string>
+    <string name="support_project">Apoya el desarrollo de la aplicación</string>
 
     <!-- Share -->
-    <string name="share_wallora">Compartir Wallora</string>
+    <string name="share_wallora">Compartir FondoMágico</string>
     <string name="invite_your_friends">Invita a tus amigos</string>
     <string name="invite_friends">Invita a tus amigos</string>
-    <string name="share_wallora_message">¡Descubre Wallora - Fondos de pantalla premium!</string>
-    <string name="share_wallora_chooser">Compartir Wallora</string>
+    <string name="share_wallora_message">¡Descubre FondoMágico y sus increíbles fondos de pantalla para tu teléfono!</string>
+    <string name="share_wallora_chooser">Compartir FondoMágico</string>
 
     <!-- Privacy -->
     <string name="privacy_policy">Política de privacidad</string>
@@ -98,40 +97,40 @@
     <string name="send_feedback">Enviar comentarios</string>
 
     <!-- About -->
-    <string name="about_wallora">Acerca de Wallora</string>
+    <string name="about_wallora">Acerca de FondoMágico</string>
     <string name="app_information">Información de la aplicación</string>
     <string name="made_in_poland">Creado con ❤ en Polonia</string>
 
-    <string name="premium_wallpapers">Fondos de pantalla premium</string>
+    <string name="premium_wallpapers">Fondos de pantalla únicos</string>
     <string name="ai_crafted_wallpapers">✨ Fondos de pantalla creados con IA</string>
-    <string name="optimized_amoled">📱 Optimizado para pantallas AMOLED</string>
-    <string name="weekly_wallpaper_collections">🌍 Colecciones semanales de fondos</string>
+    <string name="optimized_amoled">📱 Fondos para teléfonos inteligentes</string>
+    <string name="weekly_wallpaper_collections">🌍 Nuevas colecciones de fondos</string>
     <string name="made_in_poland_short">❤️ Creado en Polonia</string>
 
     <string name="developer">Desarrolladora</string>
     <string name="close">Cerrar</string>
 
     <!-- Filters -->
-    <string name="filter_popular">Popular</string>
+    <string name="filter_popular">Populares</string>
     <string name="filter_new">Nuevos</string>
-    <string name="filter_editors_choice">Selección del editor</string>
+    <string name="filter_editors_choice">Selección editorial</string>
 
     <!-- Collections -->
     <string name="collection_tiny_chaos_subtitle">Fondos salvajes, divertidos y caóticos</string>
     <string name="collection_autumn_cozy_subtitle">Fondos de pantalla otoñales y acogedores</string>
-    <string name="collection_zodiac_subtitle">12 fondos originales del zodiaco</string>
+    <string name="collection_zodiac_subtitle">12 fondos originales con signos del zodiaco</string>
     <string name="collection_dream_animals_subtitle">12 fondos cinematográficos de animales</string>
     <string name="collection_cute_animals_subtitle">12 adorables fondos de animales</string>
     <string name="collection_polish_wonders_subtitle">10 lugares mágicos de Polonia</string>
     <string name="collection_fantasy_realms_subtitle">Castillos mágicos y mundos encantados</string>
     <string name="collection_chibi_dragons_subtitle">Pequeños dragones adorables en mundos mágicos</string>
     <string name="collection_funny_dinosaurs_subtitle">10 divertidas aventuras de dinosaurios</string>
-    <string name="collection_cosmic_dreams_subtitle">12 fondos espaciales exclusivos</string>
-    <string name="collection_tropical_paradise_subtitle">12 fondos tropicales exclusivos</string>
-    <string name="collection_hypercars_subtitle">12 fondos exclusivos de hipercoches</string>
-    <string name="collection_epic_mountains_subtitle">12 fondos exclusivos de montañas</string>
-    <string name="collection_cyberpunk_cities_subtitle">12 fondos cyberpunk exclusivos</string>
-    <string name="collection_food_monsters_subtitle">10 deliciosos pequeños monstruos</string>
+    <string name="collection_cosmic_dreams_subtitle">12 fondos espaciales únicos</string>
+    <string name="collection_tropical_paradise_subtitle">12 fondos tropicales únicos</string>
+    <string name="collection_hypercars_subtitle">12 fondos únicos de superdeportivos</string>
+    <string name="collection_epic_mountains_subtitle">12 impresionantes fondos de montañas</string>
+    <string name="collection_cyberpunk_cities_subtitle">12 fondos cyberpunk únicos</string>
+    <string name="collection_food_monsters_subtitle">10 pequeños monstruos deliciosos</string>
 
     <!-- Frozen Dreams -->
     <string name="collection_frozen_dreams_title">Sueños de hielo</string>
@@ -139,7 +138,7 @@
 
     <!-- Mystic Cats -->
     <string name="collection_mystic_cats_title">Mystic Cats</string>
-    <string name="collection_mystic_cats_subtitle">12 fondos de gatos místicos y mágicos</string>
+    <string name="collection_mystic_cats_subtitle">12 fondos de gatos mágicos y misteriosos</string>
 
     <!-- Funny Halloween -->
     <string name="collection_funny_halloween_title">Funny Halloween</string>
@@ -147,7 +146,7 @@
 
     <!-- Ocean Dreams -->
     <string name="collection_ocean_dreams_title">Ocean Dreams</string>
-    <string name="collection_ocean_dreams_subtitle">12 fondos de pantalla submarinos mágicos</string>
+    <string name="collection_ocean_dreams_subtitle">12 fondos de pantalla de mundos submarinos mágicos</string>
 
     <!-- Enchanted Forest -->
     <string name="enchanted_forest_title">Bosque Encantado</string>
@@ -159,7 +158,7 @@
 
     <!-- Rainy Nights -->
     <string name="collection_rainy_nights_title">Noches Lluviosas</string>
-    <string name="collection_rainy_nights_subtitle">12 fondos atmosféricos para noches lluviosas</string>
+    <string name="collection_rainy_nights_subtitle">12 fondos llenos de encanto para noches lluviosas</string>
 
     <!-- Rainbow Chaos -->
     <string name="collection_rainbow_chaos_title">Caos Arcoíris</string>
@@ -175,10 +174,10 @@
     <string name="category_space">Espacio</string>
     <string name="category_zodiac">Zodiaco</string>
     <string name="category_cyberpunk_cities">Ciudades cyberpunk</string>
-    <string name="category_cars">Coches</string>
+    <string name="category_cars">Automóviles</string>
 
     <!-- Rate dialog -->
-    <string name="rate_dialog_message">¿Quieres abrir Google Play y valorar Wallora?</string>
+    <string name="rate_dialog_message">¿Quieres abrir Google Play y valorar FondoMágico?</string>
     <string name="cancel">Cancelar</string>
     <string name="rate">Valorar</string>
 

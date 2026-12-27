@@ -375,7 +375,7 @@ fun SettingsScreen(
             title = {
                 Column {
                     Text(
-                        text = "Wallora",
+                        text = stringResource(R.string.app_name),
                         fontWeight = FontWeight.Bold,
                         fontSize = 24.sp
                     )

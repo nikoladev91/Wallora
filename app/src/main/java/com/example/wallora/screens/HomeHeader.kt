@@ -1,3 +1,4 @@
+
 package com.example.wallora.screens
 
 import androidx.compose.foundation.layout.padding
@@ -19,14 +20,14 @@ fun HomeHeader(
     stats: String
 ) {
     Text(
-        text = title,
+        text = "✦ ${stringResource(R.string.app_name)}",
         color = Color.White,
         fontSize = 38.sp,
         fontWeight = FontWeight.ExtraBold
     )
 
     Text(
-        text = subtitle,
+        text = stringResource(R.string.app_tagline),
         color = Color.LightGray,
         fontSize = 17.sp,
         lineHeight = 23.sp,
