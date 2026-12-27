@@ -1,4 +1,11 @@
+
 package com.example.wallora.model
+
+enum class WallpaperAccess {
+    FREE,
+    REWARDED,
+    PREMIUM
+}
 
 data class Wallpaper(
     val name: String,
@@ -8,5 +15,6 @@ data class Wallpaper(
     val rating: Double = 4.8,
     val downloads: String = "12K",
     val badge: String = "AI",
-    val isTopPick: Boolean = false
+    val isTopPick: Boolean = false,
+    val access: WallpaperAccess = WallpaperAccess.FREE
 )

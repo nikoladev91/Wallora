@@ -1,3 +1,4 @@
+
 package com.example.wallora.screens
 
 import androidx.compose.foundation.Image
@@ -18,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -25,6 +27,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.wallora.model.Wallpaper
+import com.example.wallora.model.WallpaperAccess
+import com.example.wallora.storage.UnlockedWallpaperStorage
 
 @Composable
 fun WallpaperCard(
@@ -32,13 +36,26 @@ fun WallpaperCard(
     isFavorite: Boolean,
     onClick: () -> Unit
 ) {
+    val context = LocalContext.current
+
+    val wallpaperId = context.resources
+        .getResourceEntryName(wallpaper.image)
+
+    val isUnlocked = UnlockedWallpaperStorage
+        .isUnlocked(context, wallpaperId)
+
+    val showRewardedBadge =
+        wallpaper.access == WallpaperAccess.REWARDED &&
+                !isUnlocked
+
+    val showPremiumBadge =
+        wallpaper.access == WallpaperAccess.PREMIUM
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .height(250.dp)
-            .clickable(
-                onClick = onClick
-            ),
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color(0xFF151515)
@@ -53,6 +70,37 @@ fun WallpaperCard(
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
+
+            // REWARDED / PREMIUM BADGE
+
+            if (showRewardedBadge || showPremiumBadge) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(10.dp)
+                        .background(
+                            color = Color(0xFFFFC857),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .padding(
+                            horizontal = 9.dp,
+                            vertical = 6.dp
+                        )
+                ) {
+                    Text(
+                        text = if (showPremiumBadge) {
+                            "♛ PREMIUM"
+                        } else {
+                            "🔒 ▶"
+                        },
+                        color = Color.Black,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+            }
+
+            // FAVORITE BADGE
 
             if (isFavorite) {
                 Box(
@@ -75,6 +123,8 @@ fun WallpaperCard(
                     )
                 }
             }
+
+            // WALLPAPER NAME
 
             Column(
                 modifier = Modifier

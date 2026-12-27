@@ -4,6 +4,7 @@ package com.example.wallora.repository.collections
 import com.example.wallora.R
 import com.example.wallora.model.Wallpaper
 
+
 object FrozenDreamsCollection {
 
     val wallpapers = listOf(
@@ -187,7 +188,8 @@ object FrozenDreamsCollection {
             rating = 5.0,
             downloads = "0",
             badge = "NEW",
-            isTopPick = true
+            isTopPick = true,
+
         )
     )
 }

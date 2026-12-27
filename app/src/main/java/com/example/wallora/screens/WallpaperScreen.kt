@@ -33,6 +33,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.wallora.model.CategoryRepository
 import com.example.wallora.model.CollectionRepository
 import com.example.wallora.model.Wallpaper
+import com.example.wallora.model.WallpaperAccess
+import com.example.wallora.storage.UnlockedWallpaperStorage
 import com.example.wallora.model.WallpaperCollection
 import com.example.wallora.model.WallpaperRepository
 import com.example.wallora.monetization.AdManager
@@ -113,6 +115,7 @@ fun WallpaperScreen(
     }
     LaunchedEffect(Unit) {
         AdManager.loadInterstitial(context)
+        AdManager.loadRewarded(context)
     }
     var selectedWallpaper by remember { mutableStateOf<Wallpaper?>(null) }
     var showCollectionScreen by remember { mutableStateOf(false) }
@@ -162,29 +165,116 @@ fun WallpaperScreen(
         selectedTrending = selectedTrending
     )
 
+    var pendingWallpaper by remember { mutableStateOf<Wallpaper?>(null) }
+    var pendingFromCollection by remember { mutableStateOf(false) }
+    var rewardInProgress by remember { mutableStateOf(false) }
+
+    fun wallpaperId(wallpaper: Wallpaper): String =
+        context.resources.getResourceEntryName(wallpaper.image)
+
     fun openWallpaper(
         wallpaper: Wallpaper,
-        fromCollection: Boolean
+        fromCollection: Boolean,
+        skipInterstitial: Boolean = false
     ) {
+        if (wallpaper.access == WallpaperAccess.PREMIUM ||
+            (wallpaper.access == WallpaperAccess.REWARDED &&
+                    !UnlockedWallpaperStorage.isUnlocked(context, wallpaperId(wallpaper)))) {
+            pendingWallpaper = wallpaper
+            pendingFromCollection = fromCollection
+            return
+        }
+
         AnalyticsManager.logWallpaperOpen(wallpaper.name)
         CrashlyticsManager.wallpaperOpened(wallpaper.name)
 
         selectedWallpaper = wallpaper
         returnToCollection = fromCollection
+        showCollectionScreen = false
 
-        if (AdManager.shouldShowInterstitial()) {
+        if (!skipInterstitial && AdManager.shouldShowInterstitial()) {
             context.findActivity()?.let { activity ->
                 AdManager.showInterstitialIfReady(activity)
             }
         }
     }
+    val language = configuration.locales[0].language
+    fun localized(en: String, pl: String, de: String, es: String): String =
+        when (language) {
+            "pl" -> pl
+            "de" -> de
+            "es" -> es
+            else -> en
+        }
+
+    pendingWallpaper?.let { wallpaper ->
+        val premium = wallpaper.access == WallpaperAccess.PREMIUM
+        AlertDialog(
+            onDismissRequest = {
+                if (!rewardInProgress) pendingWallpaper = null
+            },
+            title = { Text(wallpaper.name) },
+            text = {
+                Text(if (premium) localized(
+                    "This wallpaper is not available yet.",
+                    "Ta tapeta nie jest jeszcze dostępna.",
+                    "Dieses Hintergrundbild ist noch nicht verfügbar.",
+                    "Este fondo aún no está disponible."
+                ) else localized(
+                    "Watch an ad to unlock this wallpaper on this device.",
+                    "Obejrzyj reklamę, aby odblokować tę tapetę na tym urządzeniu.",
+                    "Sieh dir eine Werbung an, um dieses Hintergrundbild auf diesem Gerät freizuschalten.",
+                    "Mira un anuncio para desbloquear este fondo en este dispositivo."
+                ))
+            },
+            confirmButton = {
+                if (!premium) TextButton(
+                    enabled = !rewardInProgress,
+                    onClick = {
+                        val activity = context.findActivity()
+                        val fromCollection = pendingFromCollection
+                        if (activity != null) {
+                            rewardInProgress = true
+                            AdManager.showRewarded(
+                                activity = activity,
+                                onRewardEarned = {
+                                    UnlockedWallpaperStorage.unlockWallpaper(context, wallpaperId(wallpaper))
+                                },
+                                onAdUnavailable = {
+                                    rewardInProgress = false
+                                    Toast.makeText(context, localized(
+                                        "Ad unavailable. Please try again.",
+                                        "Reklama niedostępna. Spróbuj ponownie.",
+                                        "Werbung nicht verfügbar. Bitte erneut versuchen.",
+                                        "Anuncio no disponible. Inténtalo de nuevo."
+                                    ), Toast.LENGTH_SHORT).show()
+                                },
+                                onAdClosed = {
+                                    rewardInProgress = false
+                                    if (UnlockedWallpaperStorage.isUnlocked(context, wallpaperId(wallpaper))) {
+                                        pendingWallpaper = null
+                                        openWallpaper(wallpaper, fromCollection, skipInterstitial = true)
+                                    }
+                                }
+                            )
+                        }
+                    }
+                ) { Text(localized("Watch ad", "Obejrzyj reklamę", "Werbung ansehen", "Ver anuncio")) }
+            },
+            dismissButton = {
+                TextButton(enabled = !rewardInProgress, onClick = { pendingWallpaper = null }) {
+                    Text(localized("Cancel", "Anuluj", "Abbrechen", "Cancelar"))
+                }
+            }
+        )
+    }
+
     if (showCollectionScreen) {
         CollectionScreen(
             collection = selectedCollection,
             favoriteNames = favoriteNames,
             onWallpaperClick = {
                 openWallpaper(it, fromCollection = true)
-                showCollectionScreen = false
             },
             onBackClick = {
                 selectedWallpaper = null
@@ -241,7 +331,7 @@ fun WallpaperScreen(
                         ).show()
                     }
                 }
-                val activity = context as? Activity
+                val activity = context.findActivity()
 
                 if (activity != null) {
                     AdManager.showInterstitialBeforePremiumAction(
@@ -282,7 +372,7 @@ fun WallpaperScreen(
                         ).show()
                     }
                 }
-                val activity = context as? Activity
+                val activity = context.findActivity()
 
                 if (activity != null) {
                     AdManager.showInterstitialBeforePremiumAction(
