@@ -1,8 +1,8 @@
-
 package com.example.wallora.monetization
 
 import android.app.Activity
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -19,6 +19,7 @@ object AdManager {
 
     private var interstitialAd: InterstitialAd? = null
     private var isLoadingInterstitial = false
+    private var isShowingInterstitial = false
 
     private var rewardedAd: RewardedAd? = null
     private var isLoadingRewarded = false
@@ -29,12 +30,46 @@ object AdManager {
     private const val INTERSTITIAL_INTERVAL = 6
     private const val PREMIUM_ACTION_INTERVAL = 3
 
+    // PRODUCTION AD UNIT IDs
+
     private const val INTERSTITIAL_ID =
         "ca-app-pub-5924658712397080/4734481143"
 
-    // Testowy identyfikator Google Rewarded Ads
     private const val REWARDED_ID =
+        "ca-app-pub-5924658712397080/4755772572"
+
+    // GOOGLE TEST AD UNIT IDs
+
+    private const val TEST_INTERSTITIAL_ID =
+        "ca-app-pub-3940256099942544/1033173712"
+
+    private const val TEST_REWARDED_ID =
         "ca-app-pub-3940256099942544/5224354917"
+
+    private fun isDebug(context: Context): Boolean {
+        return (context.applicationInfo.flags and
+                ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    }
+
+    private fun getInterstitialId(context: Context): String {
+        return if (isDebug(context)) {
+            TEST_INTERSTITIAL_ID
+        } else {
+            INTERSTITIAL_ID
+        }
+    }
+
+    private fun getRewardedId(context: Context): String {
+        return if (isDebug(context)) {
+            TEST_REWARDED_ID
+        } else {
+            REWARDED_ID
+        }
+    }
+
+    private fun isFullScreenAdShowing(): Boolean {
+        return isShowingInterstitial || isShowingRewarded
+    }
 
     // INTERSTITIAL ADS
 
@@ -48,8 +83,8 @@ object AdManager {
         val adRequest = AdRequest.Builder().build()
 
         InterstitialAd.load(
-            context,
-            INTERSTITIAL_ID,
+            context.applicationContext,
+            getInterstitialId(context),
             adRequest,
             object : InterstitialAdLoadCallback() {
 
@@ -67,7 +102,9 @@ object AdManager {
     }
 
     fun shouldShowInterstitial(): Boolean {
-        if (!adsEnabled || isShowingRewarded) return false
+        if (!adsEnabled || isFullScreenAdShowing()) {
+            return false
+        }
 
         wallpaperOpenCount++
 
@@ -80,7 +117,8 @@ object AdManager {
     }
 
     fun showInterstitialIfReady(activity: Activity) {
-        if (!adsEnabled || isShowingRewarded) return
+        if (!adsEnabled || isFullScreenAdShowing()) return
+        if (activity.isFinishing || activity.isDestroyed) return
 
         val ad = interstitialAd
 
@@ -90,11 +128,13 @@ object AdManager {
         }
 
         interstitialAd = null
+        isShowingInterstitial = true
 
         ad.fullScreenContentCallback =
             object : FullScreenContentCallback() {
 
                 override fun onAdDismissedFullScreenContent() {
+                    isShowingInterstitial = false
                     loadInterstitial(activity)
                 }
 
@@ -102,6 +142,7 @@ object AdManager {
                     adError: AdError
                 ) {
                     interstitialAd = null
+                    isShowingInterstitial = false
                     loadInterstitial(activity)
                 }
             }
@@ -113,7 +154,12 @@ object AdManager {
         activity: Activity,
         onFinished: () -> Unit
     ) {
-        if (!adsEnabled || isShowingRewarded) {
+        if (
+            !adsEnabled ||
+            isFullScreenAdShowing() ||
+            activity.isFinishing ||
+            activity.isDestroyed
+        ) {
             onFinished()
             return
         }
@@ -135,11 +181,13 @@ object AdManager {
 
         premiumActionCount = 0
         interstitialAd = null
+        isShowingInterstitial = true
 
         ad.fullScreenContentCallback =
             object : FullScreenContentCallback() {
 
                 override fun onAdDismissedFullScreenContent() {
+                    isShowingInterstitial = false
                     loadInterstitial(activity)
                     onFinished()
                 }
@@ -148,6 +196,7 @@ object AdManager {
                     adError: AdError
                 ) {
                     interstitialAd = null
+                    isShowingInterstitial = false
                     loadInterstitial(activity)
                     onFinished()
                 }
@@ -170,7 +219,7 @@ object AdManager {
 
         RewardedAd.load(
             context.applicationContext,
-            REWARDED_ID,
+            getRewardedId(context),
             adRequest,
             object : RewardedAdLoadCallback() {
 
@@ -190,7 +239,7 @@ object AdManager {
     fun isRewardedReady(): Boolean {
         return adsEnabled &&
                 rewardedAd != null &&
-                !isShowingRewarded
+                !isFullScreenAdShowing()
     }
 
     fun showRewarded(
@@ -201,7 +250,7 @@ object AdManager {
     ) {
         if (
             !adsEnabled ||
-            isShowingRewarded ||
+            isFullScreenAdShowing() ||
             activity.isFinishing ||
             activity.isDestroyed
         ) {

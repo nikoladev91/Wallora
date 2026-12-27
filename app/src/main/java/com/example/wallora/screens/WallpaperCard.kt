@@ -1,11 +1,13 @@
 
 package com.example.wallora.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +54,10 @@ fun WallpaperCard(
     val showPremiumBadge =
         wallpaper.access == WallpaperAccess.PREMIUM
 
+    val isLocked = showRewardedBadge || showPremiumBadge
+
+    val gold = Color(0xFFE9C477)
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -59,43 +66,111 @@ fun WallpaperCard(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color(0xFF151515)
-        )
+        ),
+        border = if (isLocked) {
+            BorderStroke(1.5.dp, gold)
+        } else {
+            null
+        }
     ) {
         Box(
             modifier = Modifier.fillMaxSize()
         ) {
+
+            // WALLPAPER IMAGE
+
             Image(
                 painter = painterResource(id = wallpaper.image),
                 contentDescription = wallpaper.name,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (isLocked) {
+                            Modifier.blur(8.dp)
+                        } else {
+                            Modifier
+                        }
+                    ),
                 contentScale = ContentScale.Crop
             )
 
-            // REWARDED / PREMIUM BADGE
+            // LOCKED WALLPAPER OVERLAY
 
-            if (showRewardedBadge || showPremiumBadge) {
+            if (isLocked) {
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Color.Black.copy(alpha = 0.45f)
+                        )
+                )
+
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+
+                    Text(
+                        text = "🔒",
+                        fontSize = 34.sp
+                    )
+
+                    Text(
+                        text = "PREMIUM",
+                        color = gold,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 2.sp
+                    )
+
+                    if (showRewardedBadge) {
+                        Box(
+                            modifier = Modifier
+                                .background(
+                                    color = gold,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .padding(
+                                    horizontal = 18.dp,
+                                    vertical = 7.dp
+                                )
+                        ) {
+                            Text(
+                                text = "▶",
+                                color = Color.Black,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+
+            // PREMIUM CROWN
+
+            if (isLocked) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(10.dp)
                         .background(
-                            color = Color(0xFFFFC857),
-                            shape = RoundedCornerShape(12.dp)
+                            color = Color.Black.copy(alpha = 0.8f),
+                            shape = RoundedCornerShape(10.dp)
                         )
                         .padding(
-                            horizontal = 9.dp,
-                            vertical = 6.dp
+                            horizontal = 10.dp,
+                            vertical = 5.dp
                         )
                 ) {
                     Text(
-                        text = if (showPremiumBadge) {
-                            "♛ PREMIUM"
-                        } else {
-                            "🔒 ▶"
-                        },
-                        color = Color.Black,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        text = "♛",
+                        color = gold,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -131,7 +206,7 @@ fun WallpaperCard(
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter)
                     .background(
-                        Color.Black.copy(alpha = 0.68f)
+                        Color.Black.copy(alpha = 0.78f)
                     )
                     .padding(
                         horizontal = 10.dp,
@@ -141,7 +216,7 @@ fun WallpaperCard(
             ) {
                 Text(
                     text = wallpaper.name,
-                    color = Color.White,
+                    color = if (isLocked) gold else Color.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,

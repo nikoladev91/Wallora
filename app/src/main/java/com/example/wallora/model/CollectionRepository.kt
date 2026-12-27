@@ -16,6 +16,7 @@ import com.example.wallora.repository.collections.RainyNightsCollection
 import com.example.wallora.repository.collections.RainbowChaosCollection
 import com.example.wallora.repository.collections.OceanDreamsCollection
 import com.example.wallora.repository.collections.FrozenDreamsCollection
+import com.example.wallora.repository.collections.MidnightLuxuryCollection
 object CollectionRepository {
 
     private val neonAnimals = WallpaperRepository.wallpapers.filter {
@@ -138,6 +139,14 @@ object CollectionRepository {
     }
 
     val collections = listOf(
+        WallpaperCollection(
+            id = "midnight_luxury_vol_1",
+            title = "Midnight Luxury",
+            subtitle = "12 Exclusive Black and Gold Wallpapers",
+            coverImage = MidnightLuxuryCollection.wallpapers.first().image,
+            wallpapers = MidnightLuxuryCollection.wallpapers,
+            isPremium = false
+        ),
         WallpaperCollection(
             id = "frozen_dreams_vol_1",
             title = "Frozen Dreams",
