@@ -181,5 +181,7 @@
     <string name="rate_dialog_message">Do you want to open Google Play and rate Wallora?</string>
     <string name="cancel">Cancel</string>
     <string name="rate">Rate</string>
+    <string name="collection_midnight_luxury_title">Midnight Luxury</string>
+    <string name="collection_midnight_luxury_subtitle">12 Exclusive Black and Gold Wallpapers</string>
 
 </resources>

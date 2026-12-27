@@ -36,6 +36,8 @@ fun getLocalizedCollectionTitle(
     collection: WallpaperCollection
 ): String {
     return when (collection.id) {
+        "midnight_luxury_vol_1" ->
+            stringResource(R.string.collection_midnight_luxury_title)
         "frozen_dreams_vol_1" ->
             stringResource(R.string.collection_frozen_dreams_title)
 
@@ -70,6 +72,8 @@ fun getLocalizedCollectionSubtitle(
     subtitle: String
 ): String {
     return when (subtitle) {
+        "12 Exclusive Black and Gold Wallpapers" ->
+            stringResource(R.string.collection_midnight_luxury_subtitle)
         "12 Magical Winter Wallpapers" ->
             stringResource(R.string.collection_frozen_dreams_subtitle)
 

@@ -181,5 +181,7 @@
     <!-- Frozen Dreams -->
     <string name="collection_frozen_dreams_title">Winterträume</string>
     <string name="collection_frozen_dreams_subtitle">12 magische Winter-Hintergrundbilder</string>
+    <string name="collection_midnight_luxury_title">Mitternachtsluxus</string>
+    <string name="collection_midnight_luxury_subtitle">12 exklusive schwarz-goldene Hintergründe</string>
 
 </resources>

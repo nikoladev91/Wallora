@@ -181,5 +181,7 @@
     <string name="rate_dialog_message">Czy chcesz przejść do Google Play i ocenić Tapetarnię?</string>
     <string name="cancel">Anuluj</string>
     <string name="rate">Oceń</string>
+    <string name="collection_midnight_luxury_title">Luksus o północy</string>
+    <string name="collection_midnight_luxury_subtitle">12 ekskluzywnych czarno-złotych tapet</string>
 
 </resources>

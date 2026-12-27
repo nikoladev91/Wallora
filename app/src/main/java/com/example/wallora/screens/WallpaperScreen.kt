@@ -76,6 +76,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import com.example.wallora.storage.saveWallpaperToGallery
 import com.example.wallora.storage.setWallpaper
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 
 private fun Context.findActivity(): Activity? {
     var currentContext = this
@@ -251,9 +259,29 @@ fun WallpaperScreen(
                                 },
                                 onAdClosed = {
                                     rewardInProgress = false
-                                    if (UnlockedWallpaperStorage.isUnlocked(context, wallpaperId(wallpaper))) {
+
+                                    if (UnlockedWallpaperStorage.isUnlocked(
+                                            context, wallpaperId(wallpaper)
+                                        )
+                                    ) {
                                         pendingWallpaper = null
-                                        openWallpaper(wallpaper, fromCollection, skipInterstitial = true)
+
+                                        Toast.makeText(
+                                            context,
+                                            localized(
+                                                "Wallpaper unlocked!",
+                                                "Tapeta została odblokowana!",
+                                                "Hintergrundbild freigeschaltet!",
+                                                "¡Fondo desbloqueado!"
+                                            ),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+
+                                        openWallpaper(
+                                            wallpaper,
+                                            fromCollection,
+                                            skipInterstitial = true
+                                        )
                                     }
                                 }
                             )
@@ -323,9 +351,19 @@ fun WallpaperScreen(
                         Toast.makeText(
                             context,
                             if (saved) {
-                                "Wallpaper saved successfully"
+                                localized(
+                                    "Wallpaper saved successfully",
+                                    "Tapeta została zapisana",
+                                    "Hintergrundbild gespeichert",
+                                    "Fondo guardado correctamente"
+                                )
                             } else {
-                                "Could not save wallpaper"
+                                localized(
+                                    "Could not save wallpaper",
+                                    "Nie udało się zapisać tapety",
+                                    "Hintergrundbild konnte nicht gespeichert werden",
+                                    "No se pudo guardar el fondo"
+                                )
                             },
                             Toast.LENGTH_SHORT
                         ).show()
@@ -364,9 +402,19 @@ fun WallpaperScreen(
                         Toast.makeText(
                             context,
                             if (success) {
-                                "Wallpaper set successfully"
+                                localized(
+                                    "Wallpaper set successfully",
+                                    "Tapeta została ustawiona",
+                                    "Hintergrundbild erfolgreich festgelegt",
+                                    "Fondo establecido correctamente"
+                                )
                             } else {
-                                "Could not set wallpaper"
+                                localized(
+                                    "Could not set wallpaper",
+                                    "Nie udało się ustawić tapety",
+                                    "Hintergrundbild konnte nicht festgelegt werden",
+                                    "No se pudo establecer el fondo"
+                                )
                             },
                             Toast.LENGTH_SHORT
                         ).show()
@@ -437,19 +485,15 @@ fun WallpaperScreen(
                             },
                             onNewCollectionClick = {
                                 CollectionRepository.collections
-                                    .firstOrNull { it.id == "frozen_dreams_vol_1" }
+                                    .firstOrNull { it.id == "midnight_luxury_vol_1" }
                                     ?.let { collection ->
                                         selectedCollection = collection
                                         AnalyticsManager.logCollectionOpen(collection.title)
                                         showCollectionScreen = true
                                     }
-
-
-
                             },
                             listState = homeListState
                         )
-
                         "favorites" -> FavoritesScreen(
                             wallpapers = wallpapers.filter {
                                 favoriteNames.contains(it.name)
@@ -623,56 +667,117 @@ fun NewWallpapersBanner(
     subtitle: String,
     onClick: () -> Unit
 ) {
+    val gold = Color(0xFFE8C477)
+    val shape = RoundedCornerShape(22.dp)
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(Color(0xFF211B2E))
-            .clickable { onClick() }
-            .padding(
-                horizontal = 20.dp,
-                vertical = 18.dp
+            .clip(shape)
+            .background(Color(0xFF0B0B0B))
+            .border(
+                width = 1.dp,
+                color = gold.copy(alpha = 0.65f),
+                shape = shape
             )
+            .clickable { onClick() }
     ) {
 
-        Text(
-            text = "🔥  ${stringResource(R.string.new_this_week)}",
-            color = Color(0xFFFFC84A),
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(190.dp)
+        ) {
+            Image(
+                painter = painterResource(
+                    R.drawable.midnight_luxury_01
+                ),
+                contentDescription = null,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.Center
+            )
 
-        Spacer(
-            modifier = Modifier.height(8.dp)
-        )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color(0xFF0B0B0B)
+                            ),
+                            startY = 180f
+                        )
+                    )
+            )
 
-        Text(
-            text = title,
-            color = Color.White,
-            fontSize = 21.sp,
-            fontWeight = FontWeight.Bold
-        )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(14.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(gold)
+                    .padding(
+                        horizontal = 12.dp,
+                        vertical = 7.dp
+                    )
+            ) {
+                Text(
+                    text = "♛ PREMIUM",
+                    color = Color.Black,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+        }
 
-        Spacer(
-            modifier = Modifier.height(5.dp)
-        )
+        Column(
+            modifier = Modifier.padding(
+                start = 20.dp,
+                end = 20.dp,
+                bottom = 20.dp
+            )
+        ) {
 
-        Text(
-            text = subtitle,
-            color = Color(0xFFD0D0D0),
-            fontSize = 14.sp
-        )
+            Text(
+                text = title,
+                color = gold,
+                fontSize = 25.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
 
-        Spacer(
-            modifier = Modifier.height(12.dp)
-        )
+            Spacer(
+                modifier = Modifier.height(6.dp)
+            )
 
-        Text(
-            text = "${stringResource(R.string.explore_collection)}  →",
-            color = Color(0xFFFFC84A),
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold
-        )
+            Text(
+                text = subtitle,
+                color = Color(0xFFD5D5D5),
+                fontSize = 14.sp,
+                lineHeight = 20.sp
+            )
+
+            Spacer(
+                modifier = Modifier.height(16.dp)
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(gold)
+                    .padding(vertical = 13.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "${stringResource(R.string.explore_collection)}  →",
+                    color = Color.Black,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
     }
 }
 @Composable
@@ -850,8 +955,12 @@ fun GalleryContent(
 
         item {
             NewWallpapersBanner(
-                title = stringResource(R.string.new_collections_are_here),
-                subtitle = stringResource(R.string.new_collections_banner_subtitle),
+                title = stringResource(
+                    R.string.collection_midnight_luxury_title
+                ),
+                subtitle = stringResource(
+                    R.string.collection_midnight_luxury_subtitle
+                ),
                 onClick = onNewCollectionClick
             )
         }

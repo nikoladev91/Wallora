@@ -180,5 +180,6 @@
     <string name="rate_dialog_message">¿Quieres abrir Google Play y valorar FondoMágico?</string>
     <string name="cancel">Cancelar</string>
     <string name="rate">Valorar</string>
-
+    <string name="collection_midnight_luxury_title">Lujo de medianoche</string>
+    <string name="collection_midnight_luxury_subtitle">12 fondos exclusivos en negro y dorado</string>
 </resources>
