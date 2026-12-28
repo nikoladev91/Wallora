@@ -34,7 +34,7 @@ import com.example.wallora.model.CategoryRepository
 import com.example.wallora.model.CollectionRepository
 import com.example.wallora.model.Wallpaper
 import com.example.wallora.model.WallpaperAccess
-import com.example.wallora.storage.UnlockedWallpaperStorage
+import com.example.wallora.monetization.WallpaperAccessManager
 import com.example.wallora.model.WallpaperCollection
 import com.example.wallora.model.WallpaperRepository
 import com.example.wallora.monetization.AdManager
@@ -77,13 +77,18 @@ import androidx.compose.ui.platform.LocalConfiguration
 import com.example.wallora.storage.saveWallpaperToGallery
 import com.example.wallora.storage.setWallpaper
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import com.example.wallora.monetization.BillingManager
+import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.BorderStroke
 
 private fun Context.findActivity(): Activity? {
     var currentContext = this
@@ -109,6 +114,20 @@ fun WallpaperScreen(
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val coroutineScope = rememberCoroutineScope()
+    val purchasedProducts by
+    BillingManager.purchasedProducts.collectAsState()
+
+    val billingPrices by
+    BillingManager.prices.collectAsState()
+
+    val billingReady by
+    BillingManager.isReady.collectAsState()
+
+    val purchaseStatuses by
+    BillingManager.purchaseStatuses.collectAsState()
+
+    val activeProductId by
+    BillingManager.activeProductId.collectAsState()
     val preferences = remember {
         context.getSharedPreferences(
             "wallora_preferences",
@@ -137,6 +156,11 @@ fun WallpaperScreen(
     var selectedCategory by remember { mutableStateOf("All") }
     var selectedTrending by remember { mutableStateOf("Popular") }
     val homeListState = rememberLazyListState()
+
+    var pendingWallpaper by remember { mutableStateOf<Wallpaper?>(null) }
+    var pendingFromCollection by remember { mutableStateOf(false) }
+    var rewardInProgress by remember { mutableStateOf(false) }
+
     LaunchedEffect(notificationCollectionId) {
 
         val collectionId = notificationCollectionId
@@ -146,6 +170,7 @@ fun WallpaperScreen(
             .firstOrNull { it.id == collectionId }
             ?.let { collection ->
                 selectedCollection = collection
+                pendingWallpaper = null
                 selectedWallpaper = null
                 showCollectionScreen = true
                 selectedTab = "home"
@@ -173,21 +198,13 @@ fun WallpaperScreen(
         selectedTrending = selectedTrending
     )
 
-    var pendingWallpaper by remember { mutableStateOf<Wallpaper?>(null) }
-    var pendingFromCollection by remember { mutableStateOf(false) }
-    var rewardInProgress by remember { mutableStateOf(false) }
-
-    fun wallpaperId(wallpaper: Wallpaper): String =
-        context.resources.getResourceEntryName(wallpaper.image)
-
     fun openWallpaper(
         wallpaper: Wallpaper,
         fromCollection: Boolean,
         skipInterstitial: Boolean = false
     ) {
-        if (wallpaper.access == WallpaperAccess.PREMIUM ||
-            (wallpaper.access == WallpaperAccess.REWARDED &&
-                    !UnlockedWallpaperStorage.isUnlocked(context, wallpaperId(wallpaper)))) {
+        if (WallpaperAccessManager.isLocked(context, wallpaper)) {
+
             pendingWallpaper = wallpaper
             pendingFromCollection = fromCollection
             return
@@ -215,83 +232,290 @@ fun WallpaperScreen(
             else -> en
         }
 
+    // Prefer the collection the user is browsing; otherwise use the repository.
+    val pendingCollection = pendingWallpaper?.let { wallpaper ->
+        selectedCollection.takeIf { collection ->
+            pendingFromCollection &&
+                    !collection.productId.isNullOrBlank() &&
+                    collection.wallpapers.any { it.image == wallpaper.image }
+        } ?: WallpaperAccessManager.getCollection(wallpaper)
+    }
+    val pendingProductId = pendingCollection?.productId
+        ?.takeIf { it.isNotBlank() }
+    val pendingPurchaseStatus = pendingProductId?.let { purchaseStatuses[it] }
+
+    // One access rule for every collection. Never grant a local ad unlock
+    // just because a purchase was requested or is pending.
+    LaunchedEffect(purchasedProducts, pendingWallpaper, rewardInProgress) {
+        val wallpaper = pendingWallpaper ?: return@LaunchedEffect
+
+        if (
+            !rewardInProgress &&
+            WallpaperAccessManager.isUnlocked(context, wallpaper, purchasedProducts)
+        ) {
+            val fromCollection = pendingFromCollection
+            pendingWallpaper = null
+            openWallpaper(wallpaper, fromCollection, skipInterstitial = true)
+        }
+    }
+
+    // If a refreshed purchase state removes access, close the full-screen view.
+    LaunchedEffect(purchasedProducts, selectedWallpaper) {
+        val wallpaper = selectedWallpaper ?: return@LaunchedEffect
+        if (WallpaperAccessManager.isLocked(context, wallpaper, purchasedProducts)) {
+            selectedWallpaper = null
+            showCollectionScreen = returnToCollection
+        }
+    }
+
     pendingWallpaper?.let { wallpaper ->
-        val premium = wallpaper.access == WallpaperAccess.PREMIUM
+        val gold = Color(0xFFE8C477)
+        val canWatchAd = wallpaper.access == WallpaperAccess.REWARDED &&
+                WallpaperAccessManager.isLocked(context, wallpaper, purchasedProducts)
+        val collectionTitle = pendingCollection?.let {
+            getLocalizedCollectionTitle(it)
+        } ?: localized("Premium wallpaper", "Tapeta premium", "Premium-Hintergrundbild", "Fondo premium")
+        val count = pendingCollection?.wallpapers?.size ?: 0
+        val price = pendingProductId?.let { billingPrices[it] }
+
+        val purchaseInProgress = pendingProductId != null &&
+                (pendingPurchaseStatus == "loading" ||
+                        pendingPurchaseStatus == "started" ||
+                        (activeProductId == pendingProductId && pendingPurchaseStatus != "pending"))
+        val busy = rewardInProgress || purchaseInProgress
+
+        fun dismissUnlockDialog() {
+            if (!busy) {
+                if (pendingPurchaseStatus != "acknowledgement_error") {
+                    pendingProductId?.let { BillingManager.clearPurchaseStatus(it) }
+                }
+                pendingWallpaper = null
+            }
+        }
+
         AlertDialog(
-            onDismissRequest = {
-                if (!rewardInProgress) pendingWallpaper = null
+            containerColor = Color(0xFF101010),
+            shape = RoundedCornerShape(24.dp),
+            onDismissRequest = { dismissUnlockDialog() },
+            title = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("♛", color = gold, fontSize = 38.sp)
+                    Text(
+                        text = collectionTitle,
+                        color = gold,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(wallpaper.name, color = Color.White, fontSize = 16.sp)
+                }
             },
-            title = { Text(wallpaper.name) },
             text = {
-                Text(if (premium) localized(
-                    "This wallpaper is not available yet.",
-                    "Ta tapeta nie jest jeszcze dostępna.",
-                    "Dieses Hintergrundbild ist noch nicht verfügbar.",
-                    "Este fondo aún no está disponible."
-                ) else localized(
-                    "Watch an ad to unlock this wallpaper on this device.",
-                    "Obejrzyj reklamę, aby odblokować tę tapetę na tym urządzeniu.",
-                    "Sieh dir eine Werbung an, um dieses Hintergrundbild auf diesem Gerät freizuschalten.",
-                    "Mira un anuncio para desbloquear este fondo en este dispositivo."
-                ))
-            },
-            confirmButton = {
-                if (!premium) TextButton(
-                    enabled = !rewardInProgress,
-                    onClick = {
-                        val activity = context.findActivity()
-                        val fromCollection = pendingFromCollection
-                        if (activity != null) {
-                            rewardInProgress = true
-                            AdManager.showRewarded(
-                                activity = activity,
-                                onRewardEarned = {
-                                    UnlockedWallpaperStorage.unlockWallpaper(context, wallpaperId(wallpaper))
-                                },
-                                onAdUnavailable = {
-                                    rewardInProgress = false
-                                    Toast.makeText(context, localized(
-                                        "Ad unavailable. Please try again.",
-                                        "Reklama niedostępna. Spróbuj ponownie.",
-                                        "Werbung nicht verfügbar. Bitte erneut versuchen.",
-                                        "Anuncio no disponible. Inténtalo de nuevo."
-                                    ), Toast.LENGTH_SHORT).show()
-                                },
-                                onAdClosed = {
-                                    rewardInProgress = false
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (canWatchAd) {
+                        Text(
+                            text = localized(
+                                "Unlock this exclusive wallpaper",
+                                "Odblokuj ekskluzywną tapetę",
+                                "Exklusives Hintergrundbild freischalten",
+                                "Desbloquea este fondo exclusivo"
+                            ),
+                            color = Color.LightGray,
+                            fontSize = 14.sp
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        Button(
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !busy && activeProductId == null,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = gold,
+                                contentColor = Color.Black
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            onClick = {
+                                val activity = context.findActivity()
+                                if (activity != null) {
+                                    val fromCollection = pendingFromCollection
+                                    rewardInProgress = true
 
-                                    if (UnlockedWallpaperStorage.isUnlocked(
-                                            context, wallpaperId(wallpaper)
-                                        )
-                                    ) {
-                                        pendingWallpaper = null
-
-                                        Toast.makeText(
-                                            context,
-                                            localized(
-                                                "Wallpaper unlocked!",
-                                                "Tapeta została odblokowana!",
-                                                "Hintergrundbild freigeschaltet!",
-                                                "¡Fondo desbloqueado!"
-                                            ),
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-
-                                        openWallpaper(
-                                            wallpaper,
-                                            fromCollection,
-                                            skipInterstitial = true
-                                        )
-                                    }
+                                    AdManager.showRewarded(
+                                        activity = activity,
+                                        onRewardEarned = {
+                                            WallpaperAccessManager.unlockWithAd(context, wallpaper)
+                                        },
+                                        onAdUnavailable = {
+                                            rewardInProgress = false
+                                            Toast.makeText(
+                                                context,
+                                                localized(
+                                                    "Ad unavailable. Please try again.",
+                                                    "Reklama niedostępna. Spróbuj ponownie.",
+                                                    "Werbung nicht verfügbar. Bitte erneut versuchen.",
+                                                    "Anuncio no disponible. Inténtalo de nuevo."
+                                                ),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        },
+                                        onAdClosed = {
+                                            rewardInProgress = false
+                                            if (
+                                                pendingWallpaper?.image == wallpaper.image &&
+                                                WallpaperAccessManager.isUnlocked(context, wallpaper)
+                                            ) {
+                                                pendingWallpaper = null
+                                                Toast.makeText(
+                                                    context,
+                                                    localized(
+                                                        "Wallpaper unlocked!",
+                                                        "Tapeta została odblokowana!",
+                                                        "Hintergrundbild freigeschaltet!",
+                                                        "¡Fondo desbloqueado!"
+                                                    ),
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                                openWallpaper(
+                                                    wallpaper,
+                                                    fromCollection,
+                                                    skipInterstitial = true
+                                                )
+                                            }
+                                        }
+                                    )
                                 }
+                            }
+                        ) {
+                            Text(
+                                text = if (rewardInProgress) {
+                                    localized("Please wait…", "Poczekaj…", "Bitte warten…", "Espera…")
+                                } else {
+                                    localized("▶ Watch ad", "▶ Obejrzyj reklamę", "▶ Werbung ansehen", "▶ Ver anuncio")
+                                },
+                                fontWeight = FontWeight.Bold
                             )
                         }
+                        Text(
+                            text = localized(
+                                "Unlock one wallpaper for free",
+                                "Odblokuj jedną tapetę za darmo",
+                                "Ein Hintergrundbild kostenlos freischalten",
+                                "Desbloquea un fondo gratis"
+                            ),
+                            color = Color.Gray,
+                            fontSize = 12.sp
+                        )
                     }
-                ) { Text(localized("Watch ad", "Obejrzyj reklamę", "Werbung ansehen", "Ver anuncio")) }
+
+                    if (pendingProductId != null && price != null && billingReady) {
+                        if (canWatchAd) {
+                            Spacer(Modifier.height(16.dp))
+                            Text(
+                                text = localized("OR", "LUB", "ODER", "O"),
+                                color = Color.Gray,
+                                fontSize = 12.sp
+                            )
+                        }
+                        Spacer(Modifier.height(16.dp))
+                        OutlinedButton(
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !busy &&
+                                    activeProductId == null &&
+                                    pendingPurchaseStatus !in setOf("pending", "acknowledgement_error", "success", "already_owned"),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, gold),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = gold),
+                            onClick = {
+                                context.findActivity()?.let { activity ->
+                                    BillingManager.clearPurchaseStatus(pendingProductId)
+                                    BillingManager.purchase(activity, pendingProductId)
+                                }
+                            }
+                        ) {
+                            Text(
+                                text = localized(
+                                    "♛ Buy collection – $price",
+                                    "♛ Kup kolekcję – $price",
+                                    "♛ Kollektion kaufen – $price",
+                                    "♛ Comprar colección – $price"
+                                ),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = localized(
+                                "All $count wallpapers • One-time purchase",
+                                "Liczba tapet: $count • Jednorazowy zakup",
+                                "Alle $count Hintergrundbilder • Einmalkauf",
+                                "Todos los fondos ($count) • Compra única"
+                            ),
+                            color = Color.Gray,
+                            fontSize = 12.sp
+                        )
+                    } else if (pendingProductId != null || !canWatchAd) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = localized(
+                                "Purchase currently unavailable.",
+                                "Zakup jest obecnie niedostępny.",
+                                "Kauf derzeit nicht verfügbar.",
+                                "Compra no disponible actualmente."
+                            ),
+                            color = Color.LightGray,
+                            fontSize = 12.sp
+                        )
+                    }
+
+                    val statusMessage = when (pendingPurchaseStatus) {
+                        "loading", "started" -> localized(
+                            "Opening Google Play…", "Otwieranie Google Play…",
+                            "Google Play wird geöffnet…", "Abriendo Google Play…"
+                        )
+                        "pending" -> localized(
+                            "Payment pending", "Oczekiwanie na płatność",
+                            "Zahlung ausstehend", "Pago pendiente"
+                        )
+                        "error", "unavailable" -> localized(
+                            "Purchase unavailable. Please try again.",
+                            "Zakup niedostępny. Spróbuj ponownie.",
+                            "Kauf nicht verfügbar. Bitte erneut versuchen.",
+                            "Compra no disponible. Inténtalo de nuevo."
+                        )
+                        "cancelled" -> localized(
+                            "Purchase cancelled", "Zakup anulowany",
+                            "Kauf abgebrochen", "Compra cancelada"
+                        )
+                        "acknowledgement_error" -> localized(
+                            "Purchase confirmation delayed. Do not buy again.",
+                            "Potwierdzenie zakupu opóźnione. Nie kupuj ponownie.",
+                            "Kaufbestätigung verzögert. Nicht erneut kaufen.",
+                            "Confirmación de compra demorada. No vuelvas a comprar."
+                        )
+                        else -> null
+                    }
+
+                    if (statusMessage != null) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(statusMessage, color = gold, fontSize = 12.sp)
+                    }
+                }
             },
-            dismissButton = {
-                TextButton(enabled = !rewardInProgress, onClick = { pendingWallpaper = null }) {
-                    Text(localized("Cancel", "Anuluj", "Abbrechen", "Cancelar"))
+            confirmButton = {
+                TextButton(
+                    enabled = !busy,
+                    onClick = { dismissUnlockDialog() }
+                ) {
+                    Text(
+                        text = localized("Maybe later", "Może później", "Vielleicht später", "Quizás más tarde"),
+                        color = Color.Gray
+                    )
                 }
             }
         )
@@ -333,8 +557,17 @@ fun WallpaperScreen(
                 val wallpaperToSave = selectedWallpaper
                     ?: return@FullScreenWallpaper
 
+                if (WallpaperAccessManager.isLocked(context, wallpaperToSave)) {
+                    selectedWallpaper = null
+                    showCollectionScreen = returnToCollection
+                    return@FullScreenWallpaper
+                }
+
                 val saveWallpaper: () -> Unit = {
                     coroutineScope.launch {
+                        if (WallpaperAccessManager.isLocked(context, wallpaperToSave)) {
+                            return@launch
+                        }
                         val saved = withContext(Dispatchers.IO) {
                             saveWallpaperToGallery(
                                 context = context,
@@ -385,8 +618,17 @@ fun WallpaperScreen(
                 val wallpaperToSet = selectedWallpaper
                     ?: return@FullScreenWallpaper
 
+                if (WallpaperAccessManager.isLocked(context, wallpaperToSet)) {
+                    selectedWallpaper = null
+                    showCollectionScreen = returnToCollection
+                    return@FullScreenWallpaper
+                }
+
                 val setSelectedWallpaper: () -> Unit = {
                     coroutineScope.launch {
+                        if (WallpaperAccessManager.isLocked(context, wallpaperToSet)) {
+                            return@launch
+                        }
 
                         val success = withContext(Dispatchers.IO) {
                             setWallpaper(
@@ -485,7 +727,7 @@ fun WallpaperScreen(
                             },
                             onNewCollectionClick = {
                                 CollectionRepository.collections
-                                    .firstOrNull { it.id == "midnight_luxury_vol_1" }
+                                    .firstOrNull()
                                     ?.let { collection ->
                                         selectedCollection = collection
                                         AnalyticsManager.logCollectionOpen(collection.title)
@@ -667,7 +909,21 @@ fun NewWallpapersBanner(
     subtitle: String,
     onClick: () -> Unit
 ) {
-    val gold = Color(0xFFE8C477)
+    val newestCollection = CollectionRepository.collections.firstOrNull()
+    val isPremium = newestCollection?.let { collection ->
+        !collection.productId.isNullOrBlank() ||
+                collection.isPremium ||
+                collection.wallpapers.any { it.access != WallpaperAccess.FREE }
+    } ?: false
+    val gold = if (isPremium) Color(0xFFE8C477) else Color(0xFFBFA6FF)
+    val previewImage = newestCollection?.let { collection ->
+        val coverWallpaper = collection.wallpapers.firstOrNull { it.image == collection.coverImage }
+        if (coverWallpaper == null || coverWallpaper.access == WallpaperAccess.FREE) {
+            collection.coverImage
+        } else {
+            collection.wallpapers.firstOrNull { it.access == WallpaperAccess.FREE }?.image
+        }
+    }
     val shape = RoundedCornerShape(22.dp)
 
     Column(
@@ -688,15 +944,15 @@ fun NewWallpapersBanner(
                 .fillMaxWidth()
                 .height(190.dp)
         ) {
-            Image(
-                painter = painterResource(
-                    R.drawable.midnight_luxury_01
-                ),
-                contentDescription = null,
-                modifier = Modifier.matchParentSize(),
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.Center
-            )
+            if (previewImage != null) {
+                Image(
+                    painter = painterResource(id = previewImage),
+                    contentDescription = null,
+                    modifier = Modifier.matchParentSize(),
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.Center
+                )
+            }
 
             Box(
                 modifier = Modifier
@@ -724,7 +980,7 @@ fun NewWallpapersBanner(
                     )
             ) {
                 Text(
-                    text = "♛ PREMIUM",
+                    text = if (isPremium) "♛ PREMIUM" else stringResource(R.string.new_this_week),
                     color = Color.Black,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold
@@ -803,6 +1059,7 @@ fun GalleryContent(
 ) {
     val heroWallpaper = remember {
         val allWallpapers = WallpaperRepository.wallpapers
+            .filter { it.access == WallpaperAccess.FREE }
 
         val dailyWallpapers = allWallpapers
             .filter { it.isTopPick }
@@ -819,6 +1076,8 @@ fun GalleryContent(
             dailyWallpapers[wallpaperIndex]
         }
     }
+
+    val newestCollection = CollectionRepository.collections.firstOrNull()
 
     val searchAliases = mapOf(
         // Cats
@@ -924,14 +1183,13 @@ fun GalleryContent(
         matchesSearch && matchesCategory
     }
 
-    LaunchedEffect(searchText) {
-        if (searchText.isNotBlank()) {
+    LaunchedEffect(searchText, newestCollection, heroWallpaper) {
+        if (showSearch && searchText.isNotBlank()) {
             delay(300)
-
-            listState.animateScrollToItem(
-                index = 3,
-                scrollOffset = -180
-            )
+            val searchIndex = 1 +
+                    (if (newestCollection != null) 1 else 0) +
+                    (if (heroWallpaper != null) 1 else 0)
+            listState.animateScrollToItem(index = searchIndex, scrollOffset = -180)
         }
     }
 
@@ -953,16 +1211,14 @@ fun GalleryContent(
             )
         }
 
-        item {
-            NewWallpapersBanner(
-                title = stringResource(
-                    R.string.collection_midnight_luxury_title
-                ),
-                subtitle = stringResource(
-                    R.string.collection_midnight_luxury_subtitle
-                ),
-                onClick = onNewCollectionClick
-            )
+        if (newestCollection != null) {
+            item {
+                NewWallpapersBanner(
+                    title = getLocalizedCollectionTitle(newestCollection),
+                    subtitle = getLocalizedCollectionSubtitle(newestCollection.subtitle),
+                    onClick = onNewCollectionClick
+                )
+            }
         }
 
         if (heroWallpaper != null) {

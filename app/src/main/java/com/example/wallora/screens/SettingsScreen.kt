@@ -25,6 +25,7 @@ import androidx.compose.material3.Divider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,11 +34,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.wallora.R
+import com.example.wallora.monetization.BillingManager
 import com.example.wallora.ui.theme.WalloraAccent
 import com.example.wallora.ui.theme.WalloraBackground
 import com.example.wallora.ui.theme.WalloraSurface
@@ -61,6 +64,44 @@ fun SettingsScreen(
 
     var showAboutDialog by remember { mutableStateOf(false) }
     var showRateDialog by remember { mutableStateOf(false) }
+    var showRestoreDialog by remember { mutableStateOf(false) }
+    var restoreRequestFailed by remember { mutableStateOf(false) }
+    var restoreBlockedByPurchase by remember { mutableStateOf(false) }
+
+    val purchasedProducts by BillingManager.purchasedProducts.collectAsState()
+    val billingReady by BillingManager.isReady.collectAsState()
+    val activeProductId by BillingManager.activeProductId.collectAsState()
+
+    val language = LocalConfiguration.current.locales[0].language
+
+    fun localized(en: String, pl: String, de: String, es: String): String =
+        when (language) {
+            "pl" -> pl
+            "de" -> de
+            "es" -> es
+            else -> en
+        }
+
+    val restoreTitle = localized(
+        "Restore purchases",
+        "Przywróć zakupy",
+        "Käufe wiederherstellen",
+        "Restaurar compras"
+    )
+
+    fun requestRestore() {
+        restoreRequestFailed = false
+        restoreBlockedByPurchase = activeProductId != null
+        showRestoreDialog = true
+
+        if (!restoreBlockedByPurchase) {
+            try {
+                BillingManager.restorePurchases(context.applicationContext)
+            } catch (exception: RuntimeException) {
+                restoreRequestFailed = true
+            }
+        }
+    }
 
     val shareMessage = stringResource(R.string.share_wallora_message)
     val shareChooserTitle = stringResource(R.string.share_wallora_chooser)
@@ -216,6 +257,17 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(18.dp))
 
         SettingItem(
+            title = "↻ $restoreTitle",
+            subtitle = localized(
+                "Recover collections bought through Google Play",
+                "Odzyskaj kolekcje zakupione w Google Play",
+                "Über Google Play gekaufte Kollektionen wiederherstellen",
+                "Recupera las colecciones compradas en Google Play"
+            ),
+            onClick = { requestRestore() }
+        )
+
+        SettingItem(
             title = "⭐ ${stringResource(R.string.rate_wallora)}",
             subtitle = stringResource(R.string.support_project),
             onClick = {
@@ -304,6 +356,103 @@ fun SettingsScreen(
             text = stringResource(R.string.made_in_poland),
             color = Color.White.copy(alpha = 0.75f),
             fontSize = 13.sp
+        )
+    }
+
+    if (showRestoreDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showRestoreDialog = false
+            },
+            title = {
+                Text(
+                    text = restoreTitle,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (restoreBlockedByPurchase) {
+                        Text(
+                            text = localized(
+                                "Another purchase is in progress. Please try again after it finishes.",
+                                "Trwa zakup innej kolekcji. Spróbuj ponownie po jego zakończeniu.",
+                                "Ein Kauf läuft bereits. Versuche es nach seinem Abschluss erneut.",
+                                "Hay una compra en curso. Inténtalo cuando termine."
+                            )
+                        )
+                    } else if (restoreRequestFailed) {
+                        Text(
+                            text = localized(
+                                "Could not request purchase restoration. Please try again.",
+                                "Nie udało się rozpocząć przywracania zakupów. Spróbuj ponownie.",
+                                "Die Wiederherstellung konnte nicht gestartet werden. Versuche es erneut.",
+                                "No se pudo iniciar la restauración. Inténtalo de nuevo."
+                            )
+                        )
+                    } else {
+                        Text(
+                            text = localized(
+                                "Purchase refresh requested. Confirmed purchases will unlock automatically.",
+                                "Zlecono sprawdzenie zakupów. Potwierdzone zakupy odblokują się automatycznie.",
+                                "Die Prüfung der Käufe wurde angefordert. Bestätigte Käufe werden automatisch freigeschaltet.",
+                                "Se solicitó la comprobación de compras. Las compras confirmadas se desbloquearán automáticamente."
+                            )
+                        )
+                    }
+
+                    // This is the known app state, not a claim that the
+                    // asynchronous query has already completed.
+                    Text(
+                        text = localized(
+                            "Purchased collections currently available: ${purchasedProducts.size}",
+                            "Zakupione kolekcje aktualnie dostępne: ${purchasedProducts.size}",
+                            "Aktuell verfügbare gekaufte Kollektionen: ${purchasedProducts.size}",
+                            "Colecciones compradas disponibles actualmente: ${purchasedProducts.size}"
+                        ),
+                        color = Color(0xFFE9C477),
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    if (!billingReady && !restoreRequestFailed && !restoreBlockedByPurchase) {
+                        Text(
+                            text = localized(
+                                "Google Play is not connected yet. Check your connection and try again later if needed.",
+                                "Google Play nie jest jeszcze połączony. Sprawdź połączenie i w razie potrzeby spróbuj później.",
+                                "Google Play ist noch nicht verbunden. Prüfe deine Verbindung und versuche es bei Bedarf später erneut.",
+                                "Google Play aún no está conectado. Comprueba tu conexión e inténtalo más tarde si es necesario."
+                            )
+                        )
+                    }
+
+                    Text(
+                        text = localized(
+                            "Use the same Google Play account you used to buy the collections.",
+                            "Użyj tego samego konta Google Play, na którym kupiono kolekcje.",
+                            "Verwende dasselbe Google-Play-Konto, mit dem du die Kollektionen gekauft hast.",
+                            "Usa la misma cuenta de Google Play con la que compraste las colecciones."
+                        )
+                    )
+
+                    Text(
+                        text = localized(
+                            "Wallpapers unlocked by ads are stored on your device and are not Google Play purchases.",
+                            "Odblokowania reklamami są zapisywane lokalnie i nie są zakupami Google Play.",
+                            "Durch Werbung freigeschaltete Hintergrundbilder werden lokal gespeichert und sind keine Google-Play-Käufe.",
+                            "Los fondos desbloqueados con anuncios se guardan en tu dispositivo y no son compras de Google Play."
+                        ),
+                        color = Color.Gray,
+                        fontSize = 12.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showRestoreDialog = false }) {
+                    Text(stringResource(R.string.close))
+                }
+            }
         )
     }
 

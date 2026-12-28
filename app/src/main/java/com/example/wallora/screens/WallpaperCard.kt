@@ -31,8 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.wallora.model.Wallpaper
 import com.example.wallora.model.WallpaperAccess
-import com.example.wallora.storage.UnlockedWallpaperStorage
-
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.wallora.monetization.BillingManager
+import com.example.wallora.monetization.WallpaperAccessManager
 @Composable
 fun WallpaperCard(
     wallpaper: Wallpaper,
@@ -41,21 +43,22 @@ fun WallpaperCard(
 ) {
     val context = LocalContext.current
 
-    val wallpaperId = context.resources
-        .getResourceEntryName(wallpaper.image)
+    val purchasedProducts by
+    BillingManager.purchasedProducts.collectAsState()
 
-    val isUnlocked = UnlockedWallpaperStorage
-        .isUnlocked(context, wallpaperId)
+    val isLocked = WallpaperAccessManager.isLocked(
+        context = context,
+        wallpaper = wallpaper,
+        purchasedProducts = purchasedProducts
+    )
 
     val showRewardedBadge =
-        wallpaper.access == WallpaperAccess.REWARDED &&
-                !isUnlocked
+        isLocked &&
+                wallpaper.access == WallpaperAccess.REWARDED
 
     val showPremiumBadge =
-        wallpaper.access == WallpaperAccess.PREMIUM
-
-    val isLocked = showRewardedBadge || showPremiumBadge
-
+        isLocked &&
+                wallpaper.access == WallpaperAccess.PREMIUM
     val gold = Color(0xFFE9C477)
 
     Card(

@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
+import com.example.wallora.monetization.BillingManager
 
 class MainActivity : ComponentActivity() {
 
@@ -76,6 +77,8 @@ class MainActivity : ComponentActivity() {
         CrashlyticsManager.setUserId("developer")
 
         MobileAds.initialize(this)
+        // Google Play Billing
+        BillingManager.initialize(this)
 
         appUpdateManager =
             AppUpdateManagerFactory.create(this)
@@ -194,6 +197,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+
+        // Refresh Google Play purchases
+        BillingManager.initialize(this)
 
         if (::appUpdateManager.isInitialized) {
             appUpdateManager.appUpdateInfo

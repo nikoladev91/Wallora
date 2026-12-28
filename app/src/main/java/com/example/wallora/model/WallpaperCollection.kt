@@ -6,5 +6,12 @@ data class WallpaperCollection(
     val subtitle: String,
     val coverImage: Int,
     val wallpapers: List<Wallpaper>,
-    val isPremium: Boolean = false
-)
+    val isPremium: Boolean = false,
+    val productId: String? = null
+) {
+    val isPurchasable: Boolean
+        get() = !productId.isNullOrBlank()
+
+    val wallpaperCount: Int
+        get() = wallpapers.size
+}

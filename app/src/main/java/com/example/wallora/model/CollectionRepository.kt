@@ -145,7 +145,8 @@ object CollectionRepository {
             subtitle = "12 Exclusive Black and Gold Wallpapers",
             coverImage = MidnightLuxuryCollection.wallpapers.first().image,
             wallpapers = MidnightLuxuryCollection.wallpapers,
-            isPremium = false
+            isPremium = false,
+            productId = "midnight_luxury_unlock"
         ),
         WallpaperCollection(
             id = "frozen_dreams_vol_1",
@@ -349,4 +350,73 @@ object CollectionRepository {
             isPremium = false
         )
     )
+
+    // All collections available for purchase
+
+    val purchasableCollections: List<WallpaperCollection>
+        get() = collections.filter { it.isPurchasable }
+
+
+    // All Google Play product IDs
+
+    val productIds: List<String>
+        get() = purchasableCollections
+            .mapNotNull { it.productId }
+            .distinct()
+
+
+    // Find collection by collection ID
+
+    fun getCollectionById(
+        collectionId: String
+    ): WallpaperCollection? {
+
+        return collections.firstOrNull {
+            it.id == collectionId
+        }
+    }
+
+
+    // Find collection by Google Play product ID
+
+    fun getCollectionByProductId(
+        productId: String
+    ): WallpaperCollection? {
+
+        return purchasableCollections.firstOrNull {
+            it.productId == productId
+        }
+    }
+
+
+    // Find purchasable collection containing a wallpaper
+
+    fun getPurchasableCollectionForWallpaper(
+        wallpaper: Wallpaper
+    ): WallpaperCollection? {
+
+        return purchasableCollections.firstOrNull { collection ->
+
+            collection.wallpapers.any {
+                it.image == wallpaper.image
+            }
+        }
+    }
+
+
+    // Find all products that unlock a wallpaper
+
+    fun getProductIdsForWallpaper(
+        wallpaper: Wallpaper
+    ): Set<String> {
+
+        return purchasableCollections
+            .filter { collection ->
+                collection.wallpapers.any {
+                    it.image == wallpaper.image
+                }
+            }
+            .mapNotNull { it.productId }
+            .toSet()
+    }
 }
